@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HyperMarché Horizon Commercial - Gestion POS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ÉCRAN DE CONNEXION (DÉCONNEXION) -->
+    <div id="login-screen" class="login-overlay hidden">
+        <div class="login-card">
+            <div class="brand-logo-large"><i class="fa-solid fa-store"></i></div>
+            <h2>HyperMarché</h2>
+            <p class="subtitle">Horizon Commercial • Espace Caisse</p>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Identifiant Caissier</label>
+                    <input type="text" id="login-user" value="Amina Koné" required>
+                </div>
+                <div class="form-group">
+                    <label>Code PIN / Mot de passe</label>
+                    <input type="password" id="login-pass" value="1234" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Ouvrir la session</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- APPLICATION PRINCIPALE -->
+    <div class="app-container" id="main-app">
+        <!-- BARRE LATÉRALE -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-box" id="sidebar-logo-box"><i class="fa-solid fa-store"></i></div>
+                <div>
+                    <h1 id="sidebar-company-name">HyperMarché</h1>
+                    <span id="sidebar-company-sub">Horizon Commercial</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-view="dashboard">
+                    <i class="fa-solid fa-table-cells-large"></i> Tableau de bord
+                </a>
+                <a href="#" class="nav-item" data-view="products">
+                    <i class="fa-solid fa-box-archive"></i> Produits
+                </a>
+                <a href="#" class="nav-item" data-view="categories">
+                    <i class="fa-solid fa-shapes"></i> Catégories
+                </a>
+                <a href="#" class="nav-item" data-view="stocks">
+                    <i class="fa-solid fa-warehouse"></i> Gestion des stocks
+                </a>
+                <a href="#" class="nav-item" data-view="sales">
+                    <i class="fa-solid fa-cash-register"></i> Ventes
+                </a>
+                <a href="#" class="nav-item" data-view="invoices">
+                    <i class="fa-solid fa-file-invoice"></i> Factures
+                </a>
+                <a href="#" class="nav-item" data-view="history">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Historiques
+                </a>
+                <a href="#" class="nav-item" data-view="company">
+                    <i class="fa-solid fa-building"></i> Entreprise
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="#" class="nav-item logout-btn" id="btn-logout">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Déconnexion
+                </a>
+            </div>
+        </aside>
+
+        <!-- ZONE DE CONTENU -->
+        <div class="main-wrapper">
+            <!-- EN-TÊTE SUPÉRIEUR -->
+            <header class="topbar">
+                <h2 id="page-title">Tableau de bord</h2>
+
+                <div class="global-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="global-search-input" placeholder="Rechercher produit, facture...">
+                </div>
+
+                <div class="topbar-right">
+                    <div class="live-clock">
+                        <i class="fa-regular fa-clock"></i> <span id="clock-display">04/12/2026 • 14:35</span>
+                    </div>
+                    <div class="notif-bell" id="notif-bell-btn" title="Alertes de stock">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="badge" id="alert-badge-count">0</span>
+                    </div>
+                    <div class="user-profile">
+                        <div class="avatar">AK</div>
+                        <div>
+                            <strong id="topbar-cashier-name">Amina Koné</strong>
+                            <span>Caissière N°2</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- VUES DYNAMIQUES -->
+            <main class="content-area">
+
+                <!-- 1. TABLEAU DE BORD -->
+                <section id="view-dashboard" class="view-section active">
+                    <div class="kpi-grid-4">
+                        <div class="kpi-card">
+                            <div class="kpi-top">
+                                <span>Chiffre d'affaires du jour</span>
+                                <span class="kpi-icon blue"><i class="fa-solid fa-money-bill-wave"></i></span>
+                            </div>
+                            <h3 id="kpi-ca-jour">0 FCFA</h3>
+                            <small class="text-green">Ventes du jour</small>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top">
+                                <span>Chiffre d'affaires total</span>
+                                <span class="kpi-icon indigo"><i class="fa-solid fa-calendar-check"></i></span>
+                            </div>
+                            <h3 id="kpi-ca-total">0 FCFA</h3>
+                            <small>Cumul global des ventes</small>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top">
+                                <span>Nombre de ventes</span>
+                                <span class="kpi-icon sky"><i class="fa-solid fa-cart-shopping"></i></span>
+                            </div>
+                            <h3 id="kpi-total-ventes">0 tickets</h3>
+                            <small id="kpi-panier-moyen">Panier moyen : 0 FCFA</small>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top">
+                                <span>Valeur du stock</span>
+                                <span class="kpi-icon teal"><i class="fa-solid fa-coins"></i></span>
+                            </div>
+                            <h3 id="kpi-valeur-stock">0 FCFA</h3>
+                            <small id="kpi-quantite-stock">Quantité totale : 0 unités</small>
+                        </div>
+                    </div>
+
+                    <div class="kpi-grid-3">
+                        <div class="kpi-card">
+                            <div class="kpi-top">
+                                <span>Nombre total de produits</span>
+                                <span class="kpi-icon slate"><i class="fa-solid fa-boxes-stacked"></i></span>
+                            </div>
+                            <h3 id="kpi-total-produits">0</h3>
+                            <small id="kpi-disponibles-info">0 disponibles • 0 catégories • 0 marques</small>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top">
+                                <span>Produits en stock faible</span>
+                                <span class="kpi-icon amber"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                            </div>
+                            <h3 class="text-amber" id="kpi-stock-faible">0</h3>
+                            <small>Sous le seuil d'alerte</small>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top">
+                                <span>Produits en rupture</span>
+                                <span class="kpi-icon red"><i class="fa-solid fa-cart-arrow-down"></i></span>
+                            </div>
+                            <h3 class="text-red" id="kpi-rupture">0</h3>
+                            <small>Réapprovisionnement urgent</small>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-charts-grid">
+                        <div class="card chart-card">
+                            <div class="card-header">
+                                <div>
+                                    <h4>Ventes sur les 7 derniers jours</h4>
+                                    <small>Évolution quotidienne du chiffre d'affaires</small>
+                                </div>
+                                <span class="pill-blue" id="chart-7days-total">Total : 0 FCFA</span>
+                            </div>
+                            <div class="bar-chart-container" id="weekly-bar-chart"></div>
+                        </div>
+
+                        <div class="card donut-card">
+                            <div class="card-header">
+                                <div>
+                                    <h4>Ventes par catégorie</h4>
+                                    <small>Répartition du chiffre d'affaires</small>
+                                </div>
+                            </div>
+                            <div class="donut-wrapper">
+                                <div class="donut-ring" id="category-donut">
+                                    <div class="donut-center">
+                                        <strong id="donut-center-pct">0%</strong>
+                                        <span id="donut-cat-count">0 rayons</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <ul class="legend-list" id="category-legend"></ul>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-bottom-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h4>Produits les plus vendus</h4>
+                                <small>Cumul</small>
+                            </div>
+                            <div id="top-products-list" class="mini-list"></div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h4>Dernières ventes</h4>
+                                <a href="#" class="link-action" data-goto="invoices">Voir tout</a>
+                            </div>
+                            <div id="recent-sales-list" class="mini-list"></div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h4>Alertes de stock</h4>
+                                <a href="#" class="link-action" data-goto="stocks">Gérer les stocks</a>
+                            </div>
+                            <div id="stock-alerts-list" class="mini-list"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. GESTION DES PRODUITS -->
+                <section id="view-products" class="view-section">
+                    <div class="toolbar-card">
+                        <div class="search-input-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="prod-search" placeholder="Rechercher par nom, code, marque...">
+                        </div>
+                        <select id="prod-filter-cat" class="select-control">
+                            <option value="">Toutes les catégories</option>
+                        </select>
+                        <select id="prod-filter-brand" class="select-control">
+                            <option value="">Toutes les marques</option>
+                        </select>
+                        <button class="btn btn-primary" id="btn-open-product-modal">
+                            <i class="fa-solid fa-plus"></i> Ajouter un produit
+                        </button>
+                    </div>
+
+                    <div class="card table-card">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>PRODUIT</th>
+                                    <th>CATÉGORIE</th>
+                                    <th>MARQUE</th>
+                                    <th>PRIX D'ACHAT</th>
+                                    <th>PRIX DE VENTE</th>
+                                    <th>STOCK</th>
+                                    <th>STATUT</th>
+                                    <th>ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-table-body"></tbody>
+                        </table>
+                        <div class="table-footer">
+                            <span id="products-count-label">Affichage de 0 produits</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. GESTION DES CATÉGORIES & MARQUES -->
+                <section id="view-categories" class="view-section">
+                    <div class="toolbar-card space-between">
+                        <div>
+                            <strong id="cat-summary-title">0 catégories actives</strong>
+                            <span class="pill-blue-light" id="cat-summary-sub">0 marques • 0 articles</span>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-outline" id="btn-open-brand-modal">
+                                <i class="fa-solid fa-tag"></i> Ajouter une marque
+                            </button>
+                            <button class="btn btn-primary" id="btn-open-cat-modal">
+                                <i class="fa-solid fa-plus"></i> Ajouter une catégorie
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="categories-split">
+                        <div class="categories-list-col" id="categories-cards-list"></div>
+                        <div class="card category-detail-col" id="category-detail-panel">
+                            <p class="empty-msg">Créez ou sélectionnez une catégorie pour gérer ses marques et produits.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. GESTION DES STOCKS -->
+                <section id="view-stocks" class="view-section">
+                    <div class="kpi-grid-4">
+                        <div class="kpi-card">
+                            <div class="kpi-top"><span>Stock total</span><i class="fa-solid fa-boxes-stacked text-slate"></i></div>
+                            <h3 id="stk-total-units">0 unités</h3>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top"><span>Produits disponibles</span><i class="fa-regular fa-circle-check text-green"></i></div>
+                            <h3 class="text-green" id="stk-ok-refs">0 réf.</h3>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top"><span>Stocks faibles</span><i class="fa-solid fa-triangle-exclamation text-amber"></i></div>
+                            <h3 class="text-amber" id="stk-low-refs">0 réf.</h3>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-top"><span>Produits en rupture</span><i class="fa-solid fa-circle-exclamation text-red"></i></div>
+                            <h3 class="text-red" id="stk-out-refs">0 réf.</h3>
+                        </div>
+                    </div>
+
+                    <div class="toolbar-card space-between">
+                        <div class="filter-pills" id="stock-filter-pills">
+                            <button class="pill-btn active" data-filter="all">Tous</button>
+                            <button class="pill-btn" data-filter="normal">Disponible</button>
+                            <button class="pill-btn" data-filter="low">Stock faible</button>
+                            <button class="pill-btn" data-filter="out">Rupture de stock</button>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-success" id="btn-stock-in">
+                                <i class="fa-solid fa-square-plus"></i> Entrée en stock
+                            </button>
+                            <button class="btn btn-outline" id="btn-stock-out">
+                                <i class="fa-solid fa-square-minus"></i> Sortie de stock
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card table-card">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>NOM DU PRODUIT</th>
+                                    <th>CATÉGORIE</th>
+                                    <th>MARQUE</th>
+                                    <th>QUANTITÉ DISPO.</th>
+                                    <th>SEUIL D'ALERTE</th>
+                                    <th>PRIX UNITAIRE</th>
+                                    <th>VALEUR STOCK</th>
+                                    <th>STATUT DU STOCK</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stocks-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 5. GESTION DES VENTES (CAISSE / POS) -->
+                <section id="view-sales" class="view-section">
+                    <div class="pos-layout">
+                        <div class="pos-catalog">
+                            <div class="search-input-box full-width">
+                                <i class="fa-solid fa-barcode"></i>
+                                <input type="text" id="pos-search" placeholder="Scanner un code-barres ou saisir nom / marque...">
+                            </div>
+                            <div class="filter-pills scrollable" id="pos-category-pills"></div>
+                            <div class="pos-products-grid" id="pos-products-grid"></div>
+                        </div>
+
+                        <div class="card pos-cart">
+                            <div class="cart-header">
+                                <h4><i class="fa-solid fa-bag-shopping"></i> Panier client</h4>
+                                <span class="pill-blue-light" id="cart-items-badge">0 articles</span>
+                            </div>
+
+                            <div class="cart-items-list" id="cart-items-list">
+                                <div class="empty-cart">Le panier est vide. Cliquez sur un produit disponible pour l'ajouter.</div>
+                            </div>
+
+                            <div class="cart-summary">
+                                <div class="summary-row">
+                                    <span>Sous-total HT</span>
+                                    <span id="cart-subtotal">0 FCFA</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>TVA (18 %)</span>
+                                    <span id="cart-tva">0 FCFA</span>
+                                </div>
+                                 <div class="summary-row total-row">
+                                    <span>Montant total TTC</span>
+                                    <strong id="cart-total">0 FCFA</strong>
+                                </div>
+
+                                <div class="form-group" style="margin-top: 12px;">
+                                    <label for="sale-client-name">Nom du client *</label>
+                                    <input type="text" id="sale-client-name" placeholder="Ex: Moussa Diarra" required>
+                                </div>
+                                
+                                <div class="payment-methods" id="payment-methods">
+                                    <button type="button" class="pay-btn active" data-method="Espèces"><i class="fa-solid fa-money-bill"></i> Espèces</button>
+                                    <button type="button" class="pay-btn" data-method="Carte"><i class="fa-regular fa-credit-card"></i> Carte</button>
+                                    <button type="button" class="pay-btn" data-method="Mobile"><i class="fa-solid fa-mobile-screen"></i> Mobile</button>
+                                </div>
+
+                                <button class="btn btn-primary btn-block btn-lg" id="btn-validate-sale">
+                                    <i class="fa-regular fa-circle-check"></i> Valider la vente
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. GESTION DES FACTURES -->
+                <section id="view-invoices" class="view-section">
+                    <div class="invoices-split">
+                        <div class="invoices-list-pane">
+                            <div class="card filter-box">
+                                <div class="search-input-box full-width">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="inv-search" placeholder="Rechercher par N° facture ou caissier...">
+                                </div>
+                                <label class="small-label">Filtrer par date</label>
+                                <input type="date" id="inv-date-filter" class="input-control">
+                            </div>
+                            <div id="invoices-cards-container" class="invoices-cards"></div>
+                        </div>
+
+                        <div class="invoice-preview-pane">
+                            <div class="preview-toolbar">
+                                <span><i class="fa-regular fa-file-lines"></i> Aperçu format A4</span>
+                                <button class="btn btn-primary" id="btn-print-invoice">
+                                    <i class="fa-solid fa-print"></i> Imprimer la facture
+                                </button>
+                            </div>
+                            <div class="a4-sheet" id="invoice-a4-preview"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 7. HISTORIQUES -->
+                <section id="view-history" class="view-section">
+                    <div class="toolbar-card space-between">
+                        <div class="filter-pills" id="history-filter-pills">
+                            <button class="pill-btn active" data-type="all">Toutes les activités</button>
+                            <button class="pill-btn" data-type="Vente">Ventes</button>
+                            <button class="pill-btn" data-type="Entrée">Entrées en stock</button>
+                            <button class="pill-btn" data-type="Sortie">Sorties de stock</button>
+                            <button class="pill-btn" data-type="Modification">Modifications</button>
+                            <button class="pill-btn" data-type="Suppression">Suppressions</button>
+                        </div>
+                        <input type="date" id="history-date-filter" class="input-control" style="width: auto;">
+                    </div>
+
+                    <div class="card table-card">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>DATE</th>
+                                    <th>HEURE</th>
+                                    <th>OPÉRATION</th>
+                                    <th>UTILISATEUR</th>
+                                    <th>DÉTAILS DE L'OPÉRATION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- 8. INFORMATIONS SUR L'ENTREPRISE -->
+                <section id="view-company" class="view-section">
+                    <div class="company-split">
+                        <div class="card">
+                            <h4>Identité commerciale et facturation</h4>
+                            <p class="subtitle">Ces informations apparaîtront automatiquement en en-tête de toutes vos factures A4.</p>
+                            <form id="company-form" class="form-grid">
+                                <div class="form-group full">
+                                    <label>Nom du centre commercial</label>
+                                    <input type="text" id="comp-name" required>
+                                </div>
+                                <div class="form-group full">
+                                    <label>Adresse complète</label>
+                                    <input type="text" id="comp-address" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Téléphone</label>
+                                    <input type="text" id="comp-phone" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>E-mail professionnel</label>
+                                    <input type="email" id="comp-email" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>N° RCCM / Contribuable</label>
+                                    <input type="text" id="comp-rccm">
+                                </div>
+                                <div class="form-group">
+                                    <label>Devise par défaut</label>
+                                    <input type="text" id="comp-currency" value="FCFA" readonly>
+                                </div>
+                                <div class="form-group full">
+                                    <label>Mentions de pied de facture</label>
+                                    <textarea id="comp-footer" rows="3"></textarea>
+                                </div>
+                                <div class="form-group full align-right">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fa-solid fa-floppy-disk"></i> Enregistrer les informations
+                                    </button>
+                                </div>
+                            </form>
+
+                            <div style="margin-top:24px; padding-top:16px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                                <small style="color:#64748b;">Gestion des données de la base locale</small>
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-danger-outline" id="btn-reset-empty">
+                                        <i class="fa-solid fa-rotate-left"></i> Réinitialiser à vide (stock 0)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="company-side">
+                            <div class="card center-box">
+                                <h4>Logo officiel</h4>
+                                <div class="logo-preview-box" id="company-logo-preview">
+                                    <i class="fa-solid fa-store"></i>
+                                </div>
+                                <small>Format PNG ou SVG recommandé</small>
+                                <input type="file" id="comp-logo-input" accept="image/*" hidden>
+                                <button type="button" class="btn btn-outline mt-10" onclick="document.getElementById('comp-logo-input').click()">
+                                    Changer le logo
+                                </button>
+                            </div>
+
+                            <div class="card">
+                                <h4>Aperçu en-tête facture</h4>
+                                <div class="mini-header-preview" id="company-header-preview"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODALE PRODUIT -->
+    <div id="product-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="product-modal-title">Ajouter un produit</h3>
+                <button class="close-modal" onclick="closeModal('product-modal')">&times;</button>
+            </div>
+            <form id="product-form" class="form-grid">
+                <input type="hidden" id="prod-id">
+                <div class="form-group">
+                    <label>Nom du produit *</label>
+                    <input type="text" id="prod-name" required placeholder="Ex: Coca-Cola 33 cl">
+                </div>
+                <div class="form-group">
+                    <label>Code-barres / Réf.</label>
+                    <input type="text" id="prod-code" placeholder="Auto-généré si vide">
+                </div>
+                <div class="form-group">
+                    <label>Catégorie *</label>
+                    <select id="prod-category" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Marque *</label>
+                    <input type="text" id="prod-brand" list="brands-datalist" required placeholder="Ex: Coca-Cola">
+                    <datalist id="brands-datalist"></datalist>
+                </div>
+                <div class="form-group">
+                    <label>Prix d'achat (FCFA) *</label>
+                    <input type="number" id="prod-buy-price" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Prix de vente (FCFA) *</label>
+                    <input type="number" id="prod-sell-price" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Quantité initiale / actuelle *</label>
+                    <input type="number" id="prod-qty" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Seuil d'alerte de stock *</label>
+                    <input type="number" id="prod-alert" min="1" value="10" required>
+                </div>
+                <div class="form-group">
+                    <label>Date d'enregistrement *</label>
+                    <input type="date" id="prod-date" required>
+                </div>
+                <div class="form-group full">
+                    <label>Description (facultative)</label>
+                    <textarea id="prod-desc" rows="2"></textarea>
+                </div>
+                <div class="form-group full align-right" id="product-modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('product-modal')">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE CATÉGORIE -->
+    <div id="category-modal" class="modal hidden">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h3 id="cat-modal-title">Nouvelle catégorie</h3>
+                <button class="close-modal" onclick="closeModal('category-modal')">&times;</button>
+            </div>
+            <form id="category-form">
+                <input type="hidden" id="cat-edit-old-name">
+                <div class="form-group">
+                    <label>Nom de la catégorie *</label>
+                    <input type="text" id="cat-name-input" required placeholder="Ex: Boissons en canette">
+                </div>
+                <div class="form-group align-right mt-15">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('category-modal')">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Valider</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE MARQUE -->
+    <div id="brand-modal" class="modal hidden">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h3>Ajouter une marque</h3>
+                <button class="close-modal" onclick="closeModal('brand-modal')">&times;</button>
+            </div>
+            <form id="brand-form">
+                <div class="form-group">
+                    <label>Catégorie associée *</label>
+                    <select id="brand-category-select" required></select>
+                </div>
+                <div class="form-group mt-10">
+                    <label>Nom de la marque *</label>
+                    <input type="text" id="brand-name-input" required placeholder="Ex: Coca-Cola, Sprite, IRA...">
+                </div>
+                <div class="form-group align-right mt-15">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('brand-modal')">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer la marque</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODALE MOUVEMENT DE STOCK -->
+    <div id="stock-modal" class="modal hidden">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h3 id="stock-modal-title">Entrée en stock</h3>
+                <button class="close-modal" onclick="closeModal('stock-modal')">&times;</button>
+            </div>
+            <form id="stock-form">
+                <input type="hidden" id="stock-move-type" value="ENTREE">
+                <div class="form-group">
+                    <label>Produit concerné *</label>
+                    <select id="stock-prod-select" required></select>
+                </div>
+                <div class="form-group mt-10">
+                    <label>Quantité *</label>
+                    <input type="number" id="stock-move-qty" min="1" required>
+                </div>
+                <div class="form-group mt-10">
+                    <label>Motif / Observation</label>
+                    <input type="text" id="stock-move-reason" placeholder="Ex: Réapprovisionnement, Casse...">
+                </div>
+                <div class="form-group align-right mt-15">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('stock-modal')">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Confirmer le mouvement</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="assets/js/dashboard.js"></script>
+    <script src="assets/js/products.js"></script>
+    <script src="assets/js/stocks.js"></script>
+    <script src="assets/js/sales.js"></script>
+    <script src="assets/js/invoices.js"></script>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>
